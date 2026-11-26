@@ -1,61 +1,65 @@
 <!DOCTYPE html>
 <html lang="fr">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>À propos - Joseph</title>
+    <meta name="description" content="À propos de Joseph, étudiant en géologie qui crée des sites web vitrines simples et rapides pour les commerces et entrepreneurs.">
+    <title>À propos | Joseph</title>
     <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
+    <header class="entete">
+        <a class="logo" href="index.html">Joseph</a>
+        <nav class="menu">
+            <a href="index.html">Accueil</a>
+            <a class="actif" href="apropos.html">À propos</a>
+            <a href="portfolio.html">Portfolio</a>
 
-    <nav>
-        <a href="index.html">Accueil</a>
-        <a href="apropos.html">À propos</a>
-        <a href="portfolio.html">Portfolio</a>
-    </nav>
-
-    <header class="hero">
-
-        <div class="hero-contenu">
-
-            <div class="hero-texte">
-
-                <h1>À propos de moi</h1>
-
-                <p class="sous-titre">
-                    Je suis KOUASSI KRA ADON JOSEPH, étudiant en géologie et passionné par la création de sites web modernes.
-                </p>
-
-                <p>
-                    Mon objectif est d'aider les entreprises, commerces et entrepreneurs à développer leur présence en ligne grâce à des sites web simples, rapides et efficaces.
-                </p>
-
-            </div>
-
-            <div class="hero-photo">
-                <img src="images/profil.jpg" alt="Photo de Joseph">
-            </div>
-
-        </div>
-
+        </nav>
+        <a class="bouton" href="https://wa.me/2250105548456">Me contacter</a>
     </header>
 
-    <div class="bloc-contact">
+    <main>
+        <section class="conteneur apropos">
+            <img class="photo" src="images/profil.jpg" alt="Portrait de Joseph">
+            <div>
+                <h1>À propos de moi</h1>
+                <p>Je suis Kouassi Kra Adon Joseph, étudiant en géologie et passionné par la création de sites web modernes.</p>
+                <p>Mon objectif est d'aider les entreprises, commerces et entrepreneurs à développer leur présence en ligne grâce à des sites simples, rapides et efficaces.</p>
+                <p>Je travaille avec HTML et CSS, et j'apprends actuellement JavaScript pour rendre mes sites plus interactifs.</p>
+                <h2 class="titre-section">Compétences</h2>
+                <ul class="puces">
+                    <li class="puce"><img src="images/html.png" alt="">HTML</li>
+                    <li class="puce"><img src="images/css.png" alt="">CSS</li>
+                    <li class="puce"><img src="images/javascript.png" alt="">JavaScript (en apprentissage)</li>
+                    <li class="puce"><img src="images/visualstudiocode.png" alt="">VS Code</li>
+                </ul>
+            </div>
+        </section>
 
-        <h2>Mon parcours</h2>
+        <section class="conteneur">
+            <h2 class="titre-section">Ma façon de travailler</h2>
+        </section>
+        <section class="conteneur grille3">
+            <div class="carte">
+                <h3>1. Écoute</h3>
+                <p>On définit ensemble votre besoin et vos objectifs.</p>
+            </div>
+            <div class="carte">
+                <h3>2. Création</h3>
+                <p>Je réalise votre site en tenant compte de vos retours.</p>
+            </div>
+            <div class="carte">
+                <h3>3. Livraison</h3>
+                <p>Votre site est mis en ligne et prêt à être partagé.</p>
+            </div>
+        </section>
+    </main>
 
-        <p>
-            Actuellement étudiant en géologie, je développe en parallèle mes compétences en développement web.
-        </p>
-
-        <p>
-            Je maîtrise HTML et CSS et poursuis mon apprentissage vers JavaScript puis des technologies plus avancées.
-        </p>
-
-    </div>
-
+    <footer class="pied" id="contact">
+        <h2>Contact</h2>
+        <p>WhatsApp : <a href="https://wa.me/2250105548456">01 05 54 84 56</a></p>
+        <p>E-mail : <a href="mailto:adonkouassiweb@gmail.com">adonkouassiweb@gmail.com</a></p>
+    </footer>
 </body>
-
 </html>
