@@ -1,0 +1,223 @@
+/* ===== Couleurs et réglages de base ===== */
+:root {
+    --nuit: #1f2a44;
+    --accent: #c8431f;
+    --accent-fonce: #9f3114;
+    --creme: #f7f4ef;
+    --sable: #e6dfd3;
+    --doux: #5a5f6e;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-padding-top: 90px; }
+@media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+}
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    color: var(--nuit);
+    background-color: var(--creme);
+    line-height: 1.6;
+}
+a { color: var(--accent); }
+a:hover { color: var(--accent-fonce); }
+.conteneur { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+/* ===== En-tête ===== */
+.entete {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    padding: 14px 24px;
+    background-color: var(--nuit);
+}
+.logo { font-size: 22px; font-weight: bold; text-decoration: none; color: white; }
+.menu { display: flex; gap: 24px; flex-wrap: wrap; }
+.menu a { color: var(--sable); font-weight: bold; text-decoration: none; }
+.menu a:hover { color: white; }
+
+/* ===== Grande carte d'accueil ===== */
+.accueil { padding-top: 32px; }
+.carte-boutique {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 32px;
+    padding: 40px;
+    border-radius: 24px;
+    background-color: var(--nuit);
+    color: white;
+}
+.logo-rond {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    background-color: var(--accent);
+    font-size: 28px;
+    font-weight: bold;
+}
+.carte-boutique .texte { flex: 1 1 320px; }
+.etiquette {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--sable);
+}
+.carte-boutique h1 { margin: 0 0 12px; font-size: clamp(30px, 5vw, 46px); line-height: 1.1; }
+.intro { margin: 0 0 24px; font-size: 18px; color: var(--sable); }
+.photo-vendeuse {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1 1 220px;
+    min-height: 220px;
+    border-radius: 16px;
+    background-color: #33405f;
+    color: var(--sable);
+    font-weight: bold;
+    text-align: center;
+}
+.bouton {
+    display: inline-block;
+    padding: 13px 26px;
+    border-radius: 8px;
+    background-color: var(--accent);
+    color: white;
+    font-weight: bold;
+    text-decoration: none;
+    transition: background-color 0.25s ease, transform 0.25s ease;
+}
+.bouton:hover { background-color: var(--accent-fonce); color: white; transform: translateY(-2px); }
+
+/* ===== Catalogue et filtres ===== */
+#catalogue, #infos { padding-top: 56px; }
+.titre-section { margin: 0 0 20px; font-size: 32px; }
+.filtres { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.filtre {
+    padding: 9px 18px;
+    border: 2px solid var(--nuit);
+    border-radius: 999px;
+    background-color: white;
+    color: var(--nuit);
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+.filtre:hover { background-color: var(--sable); }
+.filtre[aria-pressed="true"] { background-color: var(--nuit); color: white; }
+.compteur { margin: 0 0 20px; color: var(--doux); }
+
+/* ===== Cartes produits ===== */
+.grille-produits {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 24px;
+    margin-bottom: 24px;
+}
+.produit {
+    position: relative;
+    overflow: hidden;
+    border-radius: 16px;
+    background-color: white;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.produit-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 4 / 5;
+    background-color: var(--sable);
+    color: #4a4439;
+    font-weight: bold;
+}
+.produit-corps { padding: 16px; }
+.produit-corps h3 { margin: 0 0 4px; font-size: 18px; }
+.prix { margin: 0 0 12px; font-weight: bold; color: var(--accent); }
+.bouton-voir {
+    display: inline-block;
+    padding: 8px 20px;
+    border: 2px solid var(--accent);
+    border-radius: 8px;
+    font-weight: bold;
+    text-decoration: none;
+}
+.bouton-voir:hover { background-color: var(--accent); color: white; }
+.badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background-color: var(--nuit);
+    color: white;
+    font-size: 13px;
+    font-weight: bold;
+}
+@media (hover: hover) {
+    .produit:hover { transform: translateY(-6px); box-shadow: 0 12px 24px rgba(31, 42, 68, 0.18); }
+}
+
+/* ===== Infos pratiques ===== */
+.grille3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 24px;
+}
+.carte { padding: 24px; border-radius: 16px; background-color: white; }
+.carte h3 { margin: 0 0 8px; font-size: 20px; }
+.carte p { margin: 4px 0; color: var(--doux); }
+
+/* ===== Pied de page ===== */
+.pied {
+    margin-top: 56px;
+    padding: 40px 24px;
+    background-color: var(--nuit);
+    color: white;
+    text-align: center;
+}
+.pied h2 { margin: 0 0 12px; }
+.pied p { margin: 4px 0; }
+.pied a { color: white; }
+.pied .demo { margin-top: 16px; font-size: 14px; color: var(--sable); }
+
+/* ===== Effet d'ouverture ===== */
+@keyframes apparition {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: none; }
+}
+main > section { animation: apparition 0.7s ease-out both; }
+main > section:nth-child(2) { animation-delay: 0.15s; }
+main > section:nth-child(3) { animation-delay: 0.3s; }
+@media (prefers-reduced-motion: reduce) {
+    main > section { animation: none; }
+    .bouton, .filtre, .produit { transition: none; }
+}
+
+/* ===== Téléphone (600 pixels ou moins) ===== */
+@media (max-width: 600px) {
+    html { scroll-padding-top: 110px; }
+    .conteneur { padding: 0 16px; }
+    .entete { padding: 10px 16px; }
+    .carte-boutique { padding: 24px; gap: 20px; }
+    .logo-rond { width: 72px; height: 72px; font-size: 24px; }
+    .grille-produits { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .produit-corps { padding: 12px; }
+    .produit-corps h3 { font-size: 16px; }
+    .bouton-voir { display: block; text-align: center; }
+}
+
+.bouton-voir[aria-disabled="true"] { border-color: #b9b4aa; color: var(--doux); cursor: default; }
+.bouton-voir[aria-disabled="true"]:hover { background-color: transparent; color: var(--doux); }

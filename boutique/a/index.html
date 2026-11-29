@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Adjoua Mode : vêtements et accessoires. Choisissez vos articles et commandez directement sur WhatsApp.">
+    <title>Adjoua Mode | Vêtements et accessoires</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="entete">
+        <a class="logo" href="index.html">Adjoua Mode</a>
+        <nav class="menu">
+            <a href="#catalogue">Catalogue</a>
+            <a href="#infos">Infos</a>
+            <a href="../../portfolio.html">← Portfolio</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="conteneur accueil">
+            <div class="carte-boutique">
+                <div class="logo-rond" aria-hidden="true">AM</div>
+                <div class="texte">
+                    <p class="etiquette">Mode et accessoires</p>
+                    <h1>Adjoua Mode</h1>
+                    <p class="intro">Des vêtements choisis avec soin, du pantalon au chapeau. Choisissez vos articles, puis commandez directement sur WhatsApp.</p>
+                    <a class="bouton" href="#catalogue">Voir le catalogue</a>
+                </div>
+                <div class="photo-vendeuse">Photo de la vendeuse</div>
+            </div>
+        </section>
+
+        <section class="conteneur" id="catalogue">
+            <h2 class="titre-section">Catalogue</h2>
+            <div id="filtres" class="filtres" role="group" aria-label="Filtrer par catégorie"></div>
+            <p id="compteur" class="compteur" aria-live="polite"></p>
+            <div id="grille" class="grille-produits"></div>
+            <noscript><p>Activez JavaScript pour afficher le catalogue.</p></noscript>
+        </section>
+
+        <section class="conteneur" id="infos">
+            <h2 class="titre-section">Infos pratiques</h2>
+            <div class="grille3">
+                <div class="carte">
+                    <h3>Horaires</h3>
+                    <p>Lundi au samedi : 9h00 - 19h00</p>
+                    <p>Dimanche : fermé</p>
+                </div>
+                <div class="carte">
+                    <h3>Comment commander</h3>
+                    <p>Choisissez un article, indiquez la taille et la couleur, puis envoyez votre commande sur WhatsApp.</p>
+                </div>
+                <div class="carte">
+                    <h3>Paiement et livraison</h3>
+                    <p>Le paiement et la livraison se discutent directement avec la vendeuse sur WhatsApp.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="pied">
+        <h2>Contact</h2>
+        <p>WhatsApp : <a href="https://wa.me/2250105548456">01 05 54 84 56</a></p>
+        <p class="demo">Site de démonstration réalisé par Joseph. Boutique fictive.</p>
+    </footer>
+
+    <script src="produits.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+:root {
+    --prune: #4a2040;
+    --or: #d9a441;
+    --creme: #fbf7f1;
+    --sable: #eadfce;
+    --doux: #5f5663;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 90px; }
+@media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+}
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    color: var(--prune);
+    background-color: var(--creme);
+    line-height: 1.6;
+}
+a { color: var(--prune); }
+.conteneur { max-width: 860px; margin: 0 auto; padding: 0 24px; }
+
+/* En-tête */
+.entete {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    padding: 14px 24px;
+    background-color: white;
+    border-bottom: 3px solid var(--or);
+}
+.logo { font-size: 22px; font-weight: bold; text-decoration: none; }
+.menu { display: flex; gap: 20px; flex-wrap: wrap; }
+.menu a { font-weight: bold; text-decoration: none; }
+.menu a:hover { text-decoration: underline; }
+
+/* Bandeau d'accueil */
+.hero { padding: 56px 0; background-color: var(--prune); color: white; text-align: center; }
+.hero h1 { margin: 0 0 12px; font-size: clamp(30px, 5vw, 44px); }
+.intro { max-width: 560px; margin: 0 auto 24px; font-size: 18px; color: var(--sable); }
+.bouton {
+    display: inline-block;
+    padding: 13px 26px;
+    border-radius: 8px;
+    background-color: var(--or);
+    color: var(--prune);
+    font-weight: bold;
+    text-decoration: none;
+    transition: transform 0.25s ease;
+}
+.bouton:hover { transform: translateY(-2px); }
+
+/* Liste des produits */
+#produits { padding-top: 48px; }
+.titre-section { margin: 0 0 20px; font-size: 30px; }
+.liste-produits { margin: 0 0 40px; padding: 0; list-style: none; }
+.ligne-produit {
+    display: grid;
+    grid-template-columns: 96px 1fr auto;
+    gap: 16px;
+    align-items: center;
+    margin-bottom: 12px;
+    padding: 12px;
+    border-radius: 16px;
+    background-color: white;
+    transition: box-shadow 0.25s ease;
+}
+.ligne-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 96px;
+    height: 96px;
+    border-radius: 12px;
+    background-color: var(--sable);
+    font-weight: bold;
+}
+.ligne-texte h3 { margin: 0 0 4px; font-size: 19px; }
+.ligne-texte p { margin: 0; font-size: 15px; color: var(--doux); }
+.ligne-droite { text-align: right; }
+.prix { margin: 0 0 8px; font-weight: bold; white-space: nowrap; }
+.commander {
+    display: inline-block;
+    padding: 8px 16px;
+    border: 2px solid var(--prune);
+    border-radius: 8px;
+    font-weight: bold;
+    text-decoration: none;
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+.commander:hover { background-color: var(--prune); color: white; }
+.commander[aria-disabled="true"] { border-color: #b9b0bd; color: var(--doux); }
+.commander[aria-disabled="true"]:hover { background-color: transparent; color: var(--doux); }
+@media (hover: hover) {
+    .ligne-produit:hover { box-shadow: 0 8px 20px rgba(74, 32, 64, 0.15); }
+}
+
+/* Carte d'information et pied de page */
+.carte { margin-bottom: 40px; padding: 24px; border-radius: 16px; background-color: white; }
+.carte h3 { margin: 0 0 8px; }
+.carte p { margin: 0; color: var(--doux); }
+.pied { padding: 40px 24px; background-color: var(--prune); color: white; text-align: center; }
+.pied h2 { margin: 0 0 12px; }
+.pied p { margin: 4px 0; }
+.pied a { color: white; }
+.pied .demo { margin-top: 16px; font-size: 14px; color: var(--sable); }
+
+@media (prefers-reduced-motion: reduce) {
+    .bouton, .commander, .ligne-produit { transition: none; }
+}
+
+/* Téléphone */
+@media (max-width: 600px) {
+    html { scroll-padding-top: 110px; }
+    .conteneur { padding: 0 16px; }
+    .entete { padding: 10px 16px; }
+    .ligne-produit { grid-template-columns: 72px 1fr; }
+    .ligne-image { width: 72px; height: 72px; }
+    .ligne-droite {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        text-align: left;
+    }
+    .prix { margin: 0; }
+}
