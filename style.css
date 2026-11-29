@@ -226,3 +226,12 @@ main > section:nth-child(4) { animation-delay: 0.45s; }
     .photo { height: 260px; }
     .apropos .photo { height: 260px; }
 }
+/* ===== Pages de catégories (modèles A et B) ===== */
+.grille-modeles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+    padding-bottom: 56px;
+}
+.actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+.retour { margin: 0 0 16px; font-weight: bold; }

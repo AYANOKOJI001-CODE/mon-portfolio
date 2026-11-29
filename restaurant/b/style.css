@@ -1,0 +1,180 @@
+/* ===== Couleurs et réglages de base ===== */
+:root {
+    --vert: #1f6f4a;
+    --vert-fonce: #164f35;
+    --jaune: #f2b705;
+    --sable: #fffaf0;
+    --texte: #1f2a24;
+    --doux: #55645b;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 90px; }
+@media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+}
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    color: var(--texte);
+    background-color: var(--sable);
+    line-height: 1.6;
+}
+a { color: var(--vert); }
+a:hover { color: var(--vert-fonce); }
+.conteneur { max-width: 1000px; margin: 0 auto; padding: 0 24px; }
+
+/* ===== En-tête ===== */
+.entete {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 24px;
+    background-color: white;
+    border-bottom: 3px solid var(--jaune);
+}
+.logo { font-size: 22px; font-weight: bold; text-decoration: none; color: var(--vert-fonce); }
+.menu { display: flex; gap: 24px; flex-wrap: wrap; }
+.menu a { text-decoration: none; font-weight: bold; color: var(--texte); }
+.menu a:hover { color: var(--vert); }
+
+/* ===== Boutons ===== */
+.bouton {
+    display: inline-block;
+    padding: 12px 24px;
+    border-radius: 8px;
+    background-color: var(--vert);
+    color: white;
+    font-weight: bold;
+    text-decoration: none;
+    transition: background-color 0.25s ease, transform 0.25s ease;
+}
+.bouton:hover { background-color: var(--vert-fonce); color: white; transform: translateY(-2px); }
+.bouton-contour {
+    display: inline-block;
+    padding: 10px 22px;
+    border: 2px solid var(--vert);
+    border-radius: 8px;
+    font-weight: bold;
+    text-decoration: none;
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+.bouton-contour:hover { background-color: var(--vert); color: white; }
+
+/* ===== Accueil ===== */
+.hero {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 48px;
+    align-items: center;
+    padding-top: 56px;
+    padding-bottom: 56px;
+}
+.etiquette {
+    display: inline-block;
+    margin: 0 0 16px;
+    padding: 4px 14px;
+    border-radius: 999px;
+    background-color: var(--jaune);
+    font-size: 14px;
+    font-weight: bold;
+}
+.hero h1 { margin: 0 0 16px; font-size: clamp(30px, 5vw, 46px); line-height: 1.15; }
+.intro { margin: 0 0 28px; font-size: 18px; color: var(--doux); }
+.boutons { display: flex; gap: 12px; flex-wrap: wrap; }
+.visuel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 340px;
+    border-radius: 24px;
+    background-color: #cfe6d8;
+    color: var(--vert-fonce);
+    font-weight: bold;
+}
+
+/* ===== La carte (liste des plats) ===== */
+.titre-section { margin: 0 0 8px; font-size: 32px; }
+.categorie {
+    margin: 32px 0 8px;
+    padding-left: 12px;
+    border-left: 6px solid var(--jaune);
+    font-size: 22px;
+    color: var(--vert-fonce);
+}
+.liste { margin: 0 0 16px; padding: 0; list-style: none; }
+.ligne {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 16px;
+    align-items: center;
+    padding: 14px 8px;
+    border-bottom: 1px dashed #c9bfae;
+    border-radius: 8px;
+    transition: background-color 0.2s ease;
+}
+.nom { display: block; font-size: 18px; font-weight: bold; }
+.desc { display: block; font-size: 15px; color: var(--doux); }
+.prix { font-weight: bold; color: var(--vert); white-space: nowrap; }
+.commander {
+    padding: 8px 14px;
+    border: 2px solid var(--vert);
+    border-radius: 8px;
+    font-weight: bold;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+.commander:hover { background-color: var(--vert); color: white; }
+@media (hover: hover) {
+    .ligne:hover { background-color: #f6efdf; }
+}
+
+/* ===== Infos pratiques ===== */
+#infos { padding-top: 24px; padding-bottom: 56px; }
+.grille2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+    margin-top: 16px;
+}
+.carte { padding: 24px; border: 1px solid #eadfca; border-radius: 16px; background-color: white; }
+.carte h3 { margin: 0 0 8px; font-size: 20px; }
+.carte p { margin: 4px 0; color: var(--doux); }
+
+/* ===== Pied de page ===== */
+.pied { padding: 40px 24px; background-color: var(--vert-fonce); color: white; text-align: center; }
+.pied h2 { margin: 0 0 12px; }
+.pied p { margin: 4px 0; }
+.pied a { color: white; }
+.pied .demo { margin-top: 16px; font-size: 14px; color: #cfe6d8; }
+
+/* ===== Effet d'ouverture ===== */
+@keyframes apparition {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+main > section { animation: apparition 0.7s ease-out both; }
+main > section:nth-child(2) { animation-delay: 0.15s; }
+main > section:nth-child(3) { animation-delay: 0.3s; }
+@media (prefers-reduced-motion: reduce) {
+    main > section { animation: none; }
+    .bouton, .bouton-contour, .commander, .ligne { transition: none; }
+}
+
+/* ===== Téléphone (600 pixels ou moins) ===== */
+@media (max-width: 600px) {
+    html { scroll-padding-top: 120px; }
+    .conteneur { padding: 0 16px; }
+    .entete { padding: 12px 16px; }
+    .hero { padding-top: 32px; padding-bottom: 32px; gap: 32px; }
+    .visuel { min-height: 220px; }
+    .boutons .bouton, .boutons .bouton-contour { display: block; width: 100%; text-align: center; }
+    .titre-section { font-size: 26px; }
+    .ligne { grid-template-columns: 1fr auto; }
+    .ligne-texte { grid-column: 1 / -1; }
+}
