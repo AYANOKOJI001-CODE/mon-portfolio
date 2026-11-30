@@ -178,3 +178,21 @@ main > section:nth-child(3) { animation-delay: 0.3s; }
     .ligne { grid-template-columns: 1fr auto; }
     .ligne-texte { grid-column: 1 / -1; }
 }
+
+/* ===== Bandeau de démonstration ===== */
+.bandeau-demo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px 20px;
+    padding: 10px 16px;
+    background-color: #fff3cd;
+    color: #4d3b00;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    text-align: center;
+}
+.bandeau-demo p { margin: 0; }
+.bandeau-demo a { color: #4d3b00; font-weight: bold; }
+.bandeau-demo a:hover { color: #000; }

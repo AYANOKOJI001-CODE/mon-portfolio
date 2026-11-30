@@ -131,3 +131,21 @@ main > .conteneur { padding-top: 56px; padding-bottom: 16px; }
     .plat-image { height: 160px; }
     .whatsapp-flottant { left: 16px; right: 16px; bottom: 12px; text-align: center; }
 }
+
+/* ===== Bandeau de démonstration ===== */
+.bandeau-demo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px 20px;
+    padding: 10px 16px;
+    background-color: #fff3cd;
+    color: #4d3b00;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    text-align: center;
+}
+.bandeau-demo p { margin: 0; }
+.bandeau-demo a { color: #4d3b00; font-weight: bold; }
+.bandeau-demo a:hover { color: #000; }
