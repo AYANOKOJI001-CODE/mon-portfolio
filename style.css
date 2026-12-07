@@ -317,3 +317,81 @@ html { scroll-padding-top: 90px; }
     .pas-num { width: 40px; height: 40px; font-size: 18px; }
 }
 .note-portfolio { margin: 20px 0 0; font-size: 15px; color: var(--texte-doux); }
+
+/* ===== Portrait de l'accueil ===== */
+.portrait {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    justify-self: center;
+    padding: 0 22px 22px 0;
+}
+.portrait::before {
+    content: "";
+    position: absolute;
+    top: 22px;
+    left: 22px;
+    right: 0;
+    bottom: 0;
+    border-radius: 24px;
+    background: linear-gradient(135deg, var(--bleu), #5aa9d6);
+}
+.portrait::after {
+    content: "";
+    position: absolute;
+    top: -18px;
+    right: -6px;
+    width: 96px;
+    height: 96px;
+    background-image: radial-gradient(var(--bleu) 2px, transparent 2px);
+    background-size: 16px 16px;
+    opacity: 0.45;
+}
+.portrait .photo {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: top;
+    border-radius: 24px;
+    box-shadow: 0 16px 32px rgba(27, 79, 114, 0.25);
+}
+.pastille {
+    position: absolute;
+    z-index: 2;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background-color: white;
+    color: var(--texte);
+    font-size: 14px;
+    font-weight: bold;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+}
+.pastille-1 { top: 36px; right: 2px; }
+.pastille-2 { left: -10px; bottom: 56px; }
+@keyframes flotter {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .pastille-1 { animation: flotter 4s ease-in-out infinite; }
+    .pastille-2 { animation: flotter 5s ease-in-out infinite reverse; }
+}
+@media (max-width: 600px) {
+    .portrait { padding: 0 14px 14px 0; }
+    .portrait::before { top: 14px; left: 14px; }
+    .portrait .photo { height: 260px; aspect-ratio: auto; }
+    .pastille { padding: 6px 12px; font-size: 13px; }
+    .pastille-2 { left: 4px; bottom: 36px; }
+}
+
+/* ===== Phrase d'explication mise en avant ===== */
+.page-titre .intro-importante {
+    color: #1e6b3a;
+    font-weight: bold;
+    padding-left: 14px;
+    border-left: 5px solid #1e6b3a;
+}
