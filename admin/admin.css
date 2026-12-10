@@ -1,0 +1,65 @@
+/* ===== Espace vendeuse : connexion et accueil ===== */
+[hidden] { display: none !important; }
+
+.admin-page {
+    min-height: 100vh;
+    padding: 40px 16px;
+    background-color: var(--fond);
+}
+.admin-carte {
+    max-width: 440px;
+    margin: 0 auto 24px;
+    padding: 32px 28px;
+    border-radius: 16px;
+    background-color: white;
+    box-shadow: 0 12px 28px rgba(27, 79, 114, 0.12);
+}
+.admin-carte h1 { margin: 0 0 8px; font-size: 28px; color: var(--bleu-fonce); }
+.admin-intro { margin: 0 0 24px; color: var(--texte-doux); }
+
+.admin-carte label { display: block; margin: 16px 0 6px; font-weight: bold; }
+.admin-carte input {
+    display: block;
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid #c9d6e0;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: var(--texte);
+    font: inherit;
+}
+.admin-carte input:focus { border-color: var(--bleu); outline: 3px solid #9cc7e0; }
+
+.admin-message {
+    margin: 16px 0 0;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background-color: #fdecea;
+    color: #8a1f11;
+    font-weight: bold;
+}
+
+.admin-bouton {
+    display: block;
+    width: 100%;
+    margin-top: 20px;
+    padding: 14px 20px;
+    border: 2px solid var(--bleu);
+    border-radius: 8px;
+    background-color: var(--bleu);
+    color: white;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+}
+.admin-bouton:hover { border-color: var(--bleu-fonce); background-color: var(--bleu-fonce); }
+.admin-bouton:disabled { opacity: 0.6; cursor: wait; }
+.admin-bouton.contour { background-color: white; color: var(--bleu-fonce); }
+.admin-bouton.contour:hover { background-color: #eef4f8; }
+
+.admin-aide { margin: 20px 0 0; font-size: 15px; color: var(--texte-doux); }
+
+@media (max-width: 600px) {
+    .admin-page { padding: 24px 12px; }
+    .admin-carte { padding: 24px 18px; }
+}

@@ -149,3 +149,31 @@ main > .conteneur { padding-top: 56px; padding-bottom: 16px; }
 .bandeau-demo p { margin: 0; }
 .bandeau-demo a { color: #4d3b00; font-weight: bold; }
 .bandeau-demo a:hover { color: #000; }
+
+/* ===== Bouton « Commander » sous chaque plat ===== */
+.plat { display: flex; flex-direction: column; }
+.plat-texte { display: flex; flex-direction: column; flex: 1; }
+.plat-texte .prix { margin-bottom: 14px; }
+.commander-plat {
+    align-self: flex-start;
+    margin-top: auto;
+    padding: 10px 22px;
+    border-radius: 8px;
+    background-color: var(--orange);
+    color: white;
+    font-family: Arial, sans-serif;
+    font-weight: bold;
+    text-decoration: none;
+    transition: background-color 0.25s ease, transform 0.25s ease;
+}
+.commander-plat:hover {
+    background-color: var(--orange-fonce);
+    color: white;
+    transform: translateY(-2px);
+}
+@media (prefers-reduced-motion: reduce) {
+    .commander-plat { transition: none; }
+}
+@media (max-width: 600px) {
+    .commander-plat { align-self: stretch; text-align: center; }
+}
