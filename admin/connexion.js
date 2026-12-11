@@ -12,6 +12,7 @@ const boutonConnexion = document.getElementById("bouton-connexion");
 const boutonDeconnexion = document.getElementById("bouton-deconnexion");
 const infoCompte = document.getElementById("info-compte");
 const infoBoutique = document.getElementById("info-boutique");
+const titreBoutique = document.getElementById("titre-boutique");
 
 // Affiche un message d'erreur sous le formulaire
 function afficherMessage(texte) {
@@ -45,12 +46,13 @@ async function afficherTableau(session) {
     vueConnexion.hidden = true;
     vueTableau.hidden = false;
     infoCompte.textContent = "Connectée avec : " + session.user.email;
-    infoBoutique.textContent = "Chargement de votre boutique...";
+    infoBoutique.textContent = "Redirection vers votre boutique...";
+    titreBoutique.textContent = "Mon espace";
 
     // La base ne renvoie QUE la boutique de cette vendeuse grâce aux règles de sécurité
     const { data, error } = await client
         .from("boutiques")
-        .select("nom")
+        .select("slug")
         .eq("proprietaire_id", session.user.id);
 
     if (error) {
@@ -58,7 +60,7 @@ async function afficherTableau(session) {
     } else if (data.length === 0) {
         infoBoutique.textContent = "Aucune boutique n'est encore liée à ce compte. Contactez Jada.";
     } else {
-        infoBoutique.textContent = "Votre boutique : " + data[0].nom;
+        window.location.href = "../vitrine/?shop=" + encodeURIComponent(data[0].slug);
     }
 }
 

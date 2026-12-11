@@ -1,0 +1,102 @@
+/* ===== Barre d'édition de la vendeuse ===== */
+.barre-edition {
+    padding: 14px 24px;
+    background-color: #fff3cd;
+    color: #4d3b00;
+    border-bottom: 1px solid #e6d28a;
+    font-family: Arial, sans-serif;
+}
+.barre-texte { margin: 0 0 10px; font-weight: bold; }
+.barre-boutons { display: flex; flex-wrap: wrap; gap: 10px; }
+.barre-bouton {
+    padding: 10px 18px;
+    border: 2px solid #2a6f97;
+    border-radius: 8px;
+    background-color: #2a6f97;
+    color: #ffffff;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+}
+.barre-bouton:hover { background-color: #1b4f72; border-color: #1b4f72; }
+.barre-bouton.contour { background-color: #ffffff; color: #1b4f72; }
+.barre-bouton.contour:hover { background-color: #eef4f8; }
+.barre-bouton:disabled { opacity: 0.6; cursor: wait; }
+.barre-alerte {
+    margin: 10px 0 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background-color: #fdecea;
+    color: #8a1f11;
+    font-weight: bold;
+}
+
+/* ===== Produits : description, détails, contrôles ===== */
+.produit-desc { margin: 0 0 8px; font-size: 14px; color: var(--doux); }
+.produit-details { margin: 0 0 10px; font-size: 13px; color: var(--doux); }
+.vide { grid-column: 1 / -1; padding: 24px; border-radius: 12px; background-color: #ffffff; color: var(--doux); text-align: center; }
+.badge-masque { left: auto; right: 12px; background-color: #8a1f11; }
+.bouton-voir[aria-disabled="true"] { border-color: #b9b4aa; color: var(--doux); cursor: default; }
+.bouton-voir[aria-disabled="true"]:hover { background-color: transparent; color: var(--doux); }
+.controles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed #c9d6e0;
+}
+.controle {
+    padding: 6px 12px;
+    border: 2px solid #c9d6e0;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: var(--nuit);
+    font: inherit;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.controle:hover { background-color: var(--sable); }
+.controle.danger { border-color: #e7b9b3; color: #8a1f11; }
+.controle.danger:hover { background-color: #fdecea; }
+
+/* ===== Fenêtre du formulaire (ajout et modification) ===== */
+.dialogue-produit {
+    width: min(94vw, 520px);
+    max-height: 92vh;
+    overflow: auto;
+    padding: 0;
+    border: none;
+    border-radius: 16px;
+    background-color: #ffffff;
+    color: var(--nuit);
+    font-family: Arial, sans-serif;
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.35);
+}
+.dialogue-produit::backdrop { background-color: rgba(0, 0, 0, 0.55); }
+.dialogue-produit form { padding: 24px; }
+.dialogue-produit h2 { margin: 0 0 8px; font-size: 22px; }
+.dialogue-produit label { display: block; margin: 14px 0 6px; font-weight: bold; }
+.dialogue-produit input[type="text"],
+.dialogue-produit input[type="number"],
+.dialogue-produit textarea {
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+    border: 2px solid #c9d6e0;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: var(--nuit);
+    font: inherit;
+}
+.dialogue-produit input:focus,
+.dialogue-produit textarea:focus { border-color: var(--accent); outline: 3px solid #f0b8a8; }
+.dialogue-produit label.case { display: flex; align-items: center; gap: 10px; font-weight: normal; }
+.dialogue-produit label.case input { width: 20px; height: 20px; }
+.formulaire-actions { display: flex; gap: 10px; margin-top: 20px; }
+
+@media (max-width: 600px) {
+    .barre-edition { padding: 12px 16px; }
+    .formulaire-actions { flex-direction: column; }
+}

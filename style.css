@@ -316,7 +316,7 @@ html { scroll-padding-top: 90px; }
     .pas { gap: 14px; padding: 20px; }
     .pas-num { width: 40px; height: 40px; font-size: 18px; }
 }
-.note-portfolio { margin: 20px 0 0; font-size: 15px; color: var(--texte-doux); }
+.note-démonstration { margin: 20px 0 0; font-size: 15px; color: var(--texte-doux); }
 
 /* ===== Portrait de l'accueil ===== */
 .portrait {

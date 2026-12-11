@@ -1,0 +1,435 @@
+// ===== Vitrine d'une boutique : lecture dans Supabase + outils de la vendeuse =====
+const client = supabase.createClient(SUPABASE_URL, SUPABASE_CLE_PUBLIQUE);
+
+// Le lien de la boutique : .../vitrine/?shop=adjoua-mode-test
+const slug = (new URLSearchParams(window.location.search).get("shop") || "").trim().toLowerCase();
+
+// Les éléments de la page
+const zoneEtat = document.getElementById("etat");
+const zoneContenu = document.getElementById("contenu");
+const nomEntete = document.getElementById("nom-entete");
+const initiales = document.getElementById("initiales");
+const sloganBoutique = document.getElementById("slogan");
+const nomBoutique = document.getElementById("nom-boutique");
+const zoneFiltres = document.getElementById("filtres");
+const compteur = document.getElementById("compteur");
+const grille = document.getElementById("grille");
+const contactPied = document.getElementById("contact-pied");
+
+// L'état de la page
+let boutique = null;
+let produits = [];
+let estProprietaire = false;
+let modeClient = false;
+let categorieActive = "Tous";
+let produitEnEdition = null; // null = on ajoute un nouveau produit
+
+// ----- Petits outils -----
+function creerBouton(texte, classe, action, etiquette) {
+    const bouton = document.createElement("button");
+    bouton.type = "button";
+    bouton.className = classe;
+    bouton.textContent = texte;
+    if (etiquette) { bouton.setAttribute("aria-label", etiquette); }
+    bouton.addEventListener("click", action);
+    return bouton;
+}
+function creerBadge(texte, classe) {
+    const badge = document.createElement("span");
+    badge.className = classe;
+    badge.textContent = texte;
+    return badge;
+}
+function formatPrix(prix) {
+    if (prix === null || prix === undefined) { return "Prix sur demande"; }
+    return Number(prix).toLocaleString("fr-FR") + " FCFA";
+}
+function chiffres(texte) {
+    return String(texte || "").replace(/\D/g, "");
+}
+function initialesDe(nom) {
+    const mots = String(nom).split(/\s+/).filter(function (mot) { return /^\p{L}/u.test(mot); });
+    const lettres = mots.slice(0, 2).map(function (mot) { return mot[0]; }).join("");
+    return (lettres || "B").toUpperCase();
+}
+function listeDepuisTexte(texte) {
+    return texte.split(",").map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 20);
+}
+
+// ----- Barre d'outils de la vendeuse (créée ici, visible seulement pour elle) -----
+const barre = document.createElement("div");
+barre.className = "barre-edition";
+barre.hidden = true;
+const barreTexte = document.createElement("p");
+barreTexte.className = "barre-texte";
+const barreBoutons = document.createElement("div");
+barreBoutons.className = "barre-boutons";
+const alerte = document.createElement("p");
+alerte.className = "barre-alerte";
+alerte.setAttribute("role", "alert");
+alerte.hidden = true;
+barre.append(barreTexte, barreBoutons, alerte);
+document.querySelector("main").prepend(barre);
+
+function montrerAlerte(texte) {
+    alerte.textContent = texte;
+    alerte.hidden = !texte;
+}
+
+// ----- Fenêtre du formulaire (ajout et modification) -----
+const dialogue = document.createElement("dialog");
+dialogue.className = "dialogue-produit";
+dialogue.setAttribute("aria-labelledby", "titre-formulaire");
+dialogue.innerHTML = `
+  <form id="formulaire-produit" novalidate>
+    <h2 id="titre-formulaire">Produit</h2>
+    <label for="f-nom">Nom du produit</label>
+    <input id="f-nom" type="text" maxlength="100" required>
+    <label for="f-categorie">Catégorie (par exemple : Pantalons)</label>
+    <input id="f-categorie" type="text" maxlength="50" list="liste-categories" required>
+    <datalist id="liste-categories"></datalist>
+    <label for="f-prix">Prix en FCFA (laisser vide = prix sur demande)</label>
+    <input id="f-prix" type="number" min="0" max="10000000" step="1" inputmode="numeric">
+    <label for="f-description">Description</label>
+    <textarea id="f-description" maxlength="1000" rows="4"></textarea>
+    <label for="f-tailles">Tailles (séparées par des virgules : S, M, L)</label>
+    <input id="f-tailles" type="text" maxlength="200">
+    <label for="f-couleurs">Couleurs (séparées par des virgules : Noir, Gris)</label>
+    <input id="f-couleurs" type="text" maxlength="200">
+    <label class="case"><input id="f-disponible" type="checkbox"> Disponible (décochez si le produit est épuisé)</label>
+    <label class="case"><input id="f-publie" type="checkbox"> Publié (visible par les clients)</label>
+    <p id="f-erreur" class="barre-alerte" role="alert" hidden></p>
+    <div class="formulaire-actions">
+      <button type="submit" id="f-envoyer" class="barre-bouton">Enregistrer</button>
+      <button type="button" id="f-annuler" class="barre-bouton contour">Annuler</button>
+    </div>
+  </form>`;
+document.body.append(dialogue);
+
+const formulaire = document.getElementById("formulaire-produit");
+const titreFormulaire = document.getElementById("titre-formulaire");
+const fNom = document.getElementById("f-nom");
+const fCategorie = document.getElementById("f-categorie");
+const listeCategories = document.getElementById("liste-categories");
+const fPrix = document.getElementById("f-prix");
+const fDescription = document.getElementById("f-description");
+const fTailles = document.getElementById("f-tailles");
+const fCouleurs = document.getElementById("f-couleurs");
+const fDisponible = document.getElementById("f-disponible");
+const fPublie = document.getElementById("f-publie");
+const fErreur = document.getElementById("f-erreur");
+const fEnvoyer = document.getElementById("f-envoyer");
+
+function erreurFormulaire(texte) {
+    fErreur.textContent = texte;
+    fErreur.hidden = !texte;
+}
+
+function ouvrirFormulaire(produit) {
+    produitEnEdition = produit;
+    erreurFormulaire("");
+    titreFormulaire.textContent = produit ? "Modifier le produit" : "Ajouter un produit";
+    fNom.value = produit ? produit.nom : "";
+    fCategorie.value = produit ? produit.categorie : (categorieActive !== "Tous" ? categorieActive : "");
+    fPrix.value = produit && produit.prix !== null ? produit.prix : "";
+    fDescription.value = produit && produit.description ? produit.description : "";
+    fTailles.value = produit ? produit.tailles.join(", ") : "";
+    fCouleurs.value = produit ? produit.couleurs.join(", ") : "";
+    fDisponible.checked = produit ? produit.disponible : true;
+    fPublie.checked = produit ? produit.publie : false;
+
+    listeCategories.replaceChildren();
+    const connues = Array.from(new Set(produits.map(function (x) { return x.categorie; })));
+    connues.forEach(function (nom) {
+        const option = document.createElement("option");
+        option.value = nom;
+        listeCategories.append(option);
+    });
+    dialogue.showModal();
+}
+
+document.getElementById("f-annuler").addEventListener("click", function () { dialogue.close(); });
+dialogue.addEventListener("click", function (e) { if (e.target === dialogue) { dialogue.close(); } });
+
+formulaire.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    erreurFormulaire("");
+
+    const nom = fNom.value.trim();
+    const categorie = fCategorie.value.trim();
+    if (!nom) { erreurFormulaire("Le nom du produit est obligatoire."); return; }
+    if (!categorie) { erreurFormulaire("La catégorie est obligatoire."); return; }
+
+    let prix = null;
+    if (fPrix.value.trim() !== "") {
+        prix = Number(fPrix.value);
+        if (!Number.isInteger(prix) || prix < 0) {
+            erreurFormulaire("Le prix doit être un nombre entier positif.");
+            return;
+        }
+    }
+
+    const champs = {
+        nom: nom,
+        categorie: categorie,
+        prix: prix,
+        description: fDescription.value.trim() || null,
+        tailles: listeDepuisTexte(fTailles.value),
+        couleurs: listeDepuisTexte(fCouleurs.value),
+        disponible: fDisponible.checked,
+        publie: fPublie.checked
+    };
+
+    fEnvoyer.disabled = true;
+    let reponse;
+    if (produitEnEdition) {
+        reponse = await client.from("produits").update(champs).eq("id", produitEnEdition.id);
+    } else {
+        champs.boutique_id = boutique.id;
+        reponse = await client.from("produits").insert(champs);
+    }
+    fEnvoyer.disabled = false;
+
+    if (reponse.error) {
+        erreurFormulaire("L'enregistrement a échoué. Vérifiez les champs puis réessayez.");
+        return;
+    }
+    dialogue.close();
+    await rechargerEtAfficher();
+});
+
+// ----- Accès à la base -----
+async function chargerProduits() {
+    const reponse = await client
+        .from("produits")
+        .select("id, nom, categorie, prix, description, tailles, couleurs, disponible, publie")
+        .eq("boutique_id", boutique.id)
+        .order("cree_le", { ascending: true })
+        .order("nom", { ascending: true });
+    if (reponse.error) { throw reponse.error; }
+    produits = reponse.data.map(function (p) {
+        return Object.assign({}, p, { tailles: p.tailles || [], couleurs: p.couleurs || [] });
+    });
+}
+async function rechargerEtAfficher() {
+    try {
+        await chargerProduits();
+    } catch (erreur) {
+        montrerAlerte("Impossible d'actualiser la liste. Rechargez la page.");
+    }
+    afficher();
+}
+async function mettreAJour(id, champs) {
+    montrerAlerte("");
+    const reponse = await client.from("produits").update(champs).eq("id", id);
+    if (reponse.error) {
+        montrerAlerte("La modification a échoué. Réessayez dans un instant.");
+        return;
+    }
+    await rechargerEtAfficher();
+}
+async function supprimer(produit) {
+    if (!window.confirm("Supprimer « " + produit.nom + " » définitivement ?")) { return; }
+    montrerAlerte("");
+    const reponse = await client.from("produits").delete().eq("id", produit.id);
+    if (reponse.error) {
+        montrerAlerte("La suppression a échoué. Réessayez dans un instant.");
+        return;
+    }
+    await rechargerEtAfficher();
+}
+async function deconnexion() {
+    await client.auth.signOut();
+    window.location.href = "../admin/";
+}
+
+// ----- Affichage -----
+function creerControles(produit) {
+    const zone = document.createElement("div");
+    zone.className = "controles";
+    zone.append(
+        creerBouton("Modifier", "controle", function () { ouvrirFormulaire(produit); }, "Modifier : " + produit.nom),
+        creerBouton(
+            produit.disponible ? "Marquer épuisé" : "Remettre en stock",
+            "controle",
+            function () { mettreAJour(produit.id, { disponible: !produit.disponible }); },
+            (produit.disponible ? "Marquer épuisé : " : "Remettre en stock : ") + produit.nom
+        ),
+        creerBouton(
+            produit.publie ? "Masquer" : "Publier",
+            "controle",
+            function () { mettreAJour(produit.id, { publie: !produit.publie }); },
+            (produit.publie ? "Masquer : " : "Publier : ") + produit.nom
+        ),
+        creerBouton("Supprimer", "controle danger", function () { supprimer(produit); }, "Supprimer : " + produit.nom)
+    );
+    return zone;
+}
+
+function creerCarte(produit, modeEdition) {
+    const carte = document.createElement("article");
+    carte.className = "produit";
+
+    const image = document.createElement("div");
+    image.className = "produit-image";
+    image.textContent = "Photo à venir";
+
+    const corps = document.createElement("div");
+    corps.className = "produit-corps";
+
+    const titre = document.createElement("h3");
+    titre.textContent = produit.nom;
+    const prix = document.createElement("p");
+    prix.className = "prix";
+    prix.textContent = formatPrix(produit.prix);
+    corps.append(titre, prix);
+
+    if (produit.description) {
+        const description = document.createElement("p");
+        description.className = "produit-desc";
+        description.textContent = produit.description;
+        corps.append(description);
+    }
+
+    const details = [];
+    if (produit.tailles.length) { details.push("Tailles : " + produit.tailles.join(", ")); }
+    if (produit.couleurs.length) { details.push("Couleurs : " + produit.couleurs.join(", ")); }
+    if (details.length) {
+        const ligne = document.createElement("p");
+        ligne.className = "produit-details";
+        ligne.textContent = details.join(" · ");
+        corps.append(ligne);
+    }
+
+    const lien = document.createElement("a");
+    lien.className = "bouton-voir";
+    const numero = chiffres(boutique.whatsapp);
+    if (produit.disponible && numero) {
+        lien.href = "https://wa.me/" + numero + "?text=" + encodeURIComponent("Bonjour, je voudrais commander : " + produit.nom);
+        lien.textContent = "Commander";
+        lien.setAttribute("aria-label", "Commander : " + produit.nom);
+    } else {
+        lien.textContent = produit.disponible ? "Commander" : "Indisponible";
+        lien.setAttribute("aria-disabled", "true");
+    }
+    corps.append(lien);
+
+    if (modeEdition) { corps.append(creerControles(produit)); }
+
+    carte.append(image, corps);
+    if (!produit.disponible) { carte.append(creerBadge("Épuisé", "badge")); }
+    if (modeEdition && !produit.publie) { carte.append(creerBadge("Masqué", "badge badge-masque")); }
+    return carte;
+}
+
+function afficherBarre(modeEdition) {
+    barre.hidden = !estProprietaire;
+    barreBoutons.replaceChildren();
+    if (!estProprietaire) { return; }
+    if (modeEdition) {
+        barreTexte.textContent = "Mode édition : vous seule voyez ces outils.";
+        barreBoutons.append(
+            creerBouton("Ajouter un produit", "barre-bouton", function () { ouvrirFormulaire(null); }),
+            creerBouton("Voir comme un client", "barre-bouton contour", function () { modeClient = true; afficher(); }),
+            creerBouton("Se déconnecter", "barre-bouton contour", deconnexion)
+        );
+    } else {
+        barreTexte.textContent = "Mode client : voici ce que voient vos clients.";
+        montrerAlerte("");
+        barreBoutons.append(
+            creerBouton("Revenir à l'édition", "barre-bouton", function () { modeClient = false; afficher(); }),
+            creerBouton("Se déconnecter", "barre-bouton contour", deconnexion)
+        );
+    }
+}
+
+function afficher() {
+    const modeEdition = estProprietaire && !modeClient;
+    const visibles = produits.filter(function (p) { return modeEdition || p.publie; });
+
+    const categories = ["Tous"];
+    visibles.forEach(function (p) {
+        if (!categories.includes(p.categorie)) { categories.push(p.categorie); }
+    });
+    if (!categories.includes(categorieActive)) { categorieActive = "Tous"; }
+
+    zoneFiltres.replaceChildren();
+    categories.forEach(function (nom) {
+        const bouton = document.createElement("button");
+        bouton.type = "button";
+        bouton.className = "filtre";
+        bouton.textContent = nom;
+        bouton.setAttribute("aria-pressed", nom === categorieActive ? "true" : "false");
+        bouton.addEventListener("click", function () { categorieActive = nom; afficher(); });
+        zoneFiltres.append(bouton);
+    });
+    zoneFiltres.hidden = categories.length <= 2;
+
+    const liste = visibles.filter(function (p) {
+        return categorieActive === "Tous" || p.categorie === categorieActive;
+    });
+    grille.replaceChildren();
+    if (liste.length === 0) {
+        const vide = document.createElement("p");
+        vide.className = "vide";
+        vide.textContent = modeEdition
+            ? "Aucun produit pour l'instant. Cliquez sur « Ajouter un produit »."
+            : "Les produits arrivent bientôt.";
+        grille.append(vide);
+        compteur.textContent = "";
+    } else {
+        liste.forEach(function (p) { grille.append(creerCarte(p, modeEdition)); });
+        compteur.textContent = liste.length + (liste.length > 1 ? " articles" : " article");
+    }
+    afficherBarre(modeEdition);
+}
+
+// ----- Démarrage -----
+async function demarrer() {
+    if (!slug) {
+        zoneEtat.textContent = "Lien de boutique manquant. Vérifiez l'adresse.";
+        return;
+    }
+    try {
+        const reponseSession = await client.auth.getSession();
+        const session = reponseSession.data.session;
+
+        // Grâce aux règles de sécurité, un visiteur ne reçoit que les boutiques actives
+        const reponse = await client
+            .from("boutiques")
+            .select("id, nom, slug, whatsapp, slogan, proprietaire_id")
+            .eq("slug", slug)
+            .maybeSingle();
+        if (reponse.error) { throw reponse.error; }
+        if (!reponse.data) {
+            zoneEtat.textContent = "Cette boutique est introuvable.";
+            return;
+        }
+        boutique = reponse.data;
+        estProprietaire = !!session && session.user.id === boutique.proprietaire_id;
+        await chargerProduits();
+    } catch (erreur) {
+        zoneEtat.textContent = "Impossible de charger la boutique pour le moment. Réessayez plus tard.";
+        return;
+    }
+
+    document.title = boutique.nom;
+    nomEntete.textContent = boutique.nom;
+    initiales.textContent = initialesDe(boutique.nom);
+    sloganBoutique.textContent = boutique.slogan || "Boutique";
+    nomBoutique.textContent = boutique.nom;
+
+    const numero = chiffres(boutique.whatsapp);
+    if (numero) {
+        const lienContact = document.createElement("a");
+        lienContact.href = "https://wa.me/" + numero;
+        lienContact.textContent = "Écrire sur WhatsApp";
+        contactPied.append("Contact : ", lienContact);
+    }
+
+    zoneEtat.hidden = true;
+    zoneContenu.hidden = false;
+    afficher();
+}
+
+demarrer();

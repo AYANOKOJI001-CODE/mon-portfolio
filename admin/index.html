@@ -29,14 +29,12 @@
         </section>
 
         <!-- Vue 2 : affichée après la connexion -->
-        <section id="vue-tableau" class="admin-carte" hidden>
-            <h1>Bienvenue</h1>
-            <p id="info-compte"></p>
-            <p id="info-boutique"></p>
-            <p class="admin-aide">Votre tableau de bord de produits arrive à une prochaine étape.</p>
+               <section id="vue-tableau" class="admin-carte" hidden>
+            <h1 id="titre-boutique">Mon espace</h1>
+            <p id="info-compte" class="admin-aide"></p>
+            <p id="info-boutique" class="admin-aide" role="status"></p>
             <button id="bouton-deconnexion" type="button" class="admin-bouton contour">Se déconnecter</button>
         </section>
-
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.9/dist/umd/supabase.js"></script>
