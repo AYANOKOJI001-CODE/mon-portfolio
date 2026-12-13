@@ -1,4 +1,4 @@
-// ===== Vitrine d'une boutique : lecture dans Supabase + outils de la vendeuse =====
+// ===== Vitrine d'une boutique : lecture dans Supabase + outils de la commerçant =====
 const client = supabase.createClient(SUPABASE_URL, SUPABASE_CLE_PUBLIQUE);
 
 // Le lien de la boutique : .../vitrine/?shop=adjoua-mode-test
@@ -56,7 +56,7 @@ function listeDepuisTexte(texte) {
     return texte.split(",").map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 20);
 }
 
-// ----- Barre d'outils de la vendeuse (créée ici, visible seulement pour elle) -----
+// ----- Barre d'outils de la commerçant (créée ici, visible seulement pour elle) -----
 const barre = document.createElement("div");
 barre.className = "barre-edition";
 barre.hidden = true;
