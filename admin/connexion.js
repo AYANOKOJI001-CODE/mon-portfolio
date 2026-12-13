@@ -41,15 +41,15 @@ function messagePourErreur(erreur) {
     return "Connexion impossible pour le moment. Réessayez dans un instant.";
 }
 
-// Affiche la vue « connecté » avec le nom de la boutique de la commerçant
+// Affiche la vue « connecté » avec le nom de la boutique du commerçant
 async function afficherTableau(session) {
     vueConnexion.hidden = true;
     vueTableau.hidden = false;
-    infoCompte.textContent = "Connectée avec : " + session.user.email;
+    infoCompte.textContent = "Connecté avec : " + session.user.email;
     infoBoutique.textContent = "Redirection vers votre boutique...";
     titreBoutique.textContent = "Mon espace";
 
-    // La base ne renvoie QUE la boutique de cette commerçant grâce aux règles de sécurité
+    // La base ne renvoie QUE la boutique du commerçant grâce aux règles de sécurité
     const { data, error } = await client
         .from("boutiques")
         .select("slug")

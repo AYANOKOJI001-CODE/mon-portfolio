@@ -1,4 +1,4 @@
-// ===== Vitrine d'une boutique : lecture dans Supabase + outils de la commerçant =====
+// ===== Vitrine d'une boutique : lecture dans Supabase + outils du commerçant =====
 const client = supabase.createClient(SUPABASE_URL, SUPABASE_CLE_PUBLIQUE);
 
 // Le lien de la boutique : .../vitrine/?shop=adjoua-mode-test
@@ -56,7 +56,7 @@ function listeDepuisTexte(texte) {
     return texte.split(",").map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 20);
 }
 
-// ----- Barre d'outils de la commerçant (créée ici, visible seulement pour elle) -----
+// ----- Barre d'outils du commerçant (créée ici, visible seulement pour lui ou elle) -----
 const barre = document.createElement("div");
 barre.className = "barre-edition";
 barre.hidden = true;
@@ -96,6 +96,8 @@ dialogue.innerHTML = `
     <input id="f-tailles" type="text" maxlength="200">
     <label for="f-couleurs">Couleurs (séparées par des virgules : Noir, Gris)</label>
     <input id="f-couleurs" type="text" maxlength="200">
+    <label for="f-photo">Photo du produit (facultatif)</label>
+    <input id="f-photo" type="file" accept="image/jpeg,image/png,image/webp">
     <label class="case"><input id="f-disponible" type="checkbox"> Disponible (décochez si le produit est épuisé)</label>
     <label class="case"><input id="f-publie" type="checkbox"> Publié (visible par les clients)</label>
     <p id="f-erreur" class="barre-alerte" role="alert" hidden></p>
@@ -124,10 +126,63 @@ function erreurFormulaire(texte) {
     fErreur.textContent = texte;
     fErreur.hidden = !texte;
 }
+// ----- Photo du produit : réduction puis envoi -----
+const fPhoto = document.getElementById("f-photo");
+
+// Réduit la photo (1200 pixels maximum, JPEG qualité 80 %) pour qu'elle pèse environ 150 Ko
+function reduirePhoto(fichier) {
+    return new Promise(function (resolve, reject) {
+        const adresse = URL.createObjectURL(fichier);
+        const image = new Image();
+        image.onload = function () {
+            const echelle = Math.min(1, 1200 / Math.max(image.width, image.height));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(image.width * echelle);
+            canvas.height = Math.round(image.height * echelle);
+            const contexte = canvas.getContext("2d");
+            contexte.fillStyle = "#ffffff";
+            contexte.fillRect(0, 0, canvas.width, canvas.height);
+            contexte.drawImage(image, 0, 0, canvas.width, canvas.height);
+            URL.revokeObjectURL(adresse);
+            canvas.toBlob(function (blob) {
+                if (blob) { resolve(blob); } else { reject(new Error("Réduction impossible")); }
+            }, "image/jpeg", 0.8);
+        };
+        image.onerror = function () {
+            URL.revokeObjectURL(adresse);
+            reject(new Error("Image illisible"));
+        };
+        image.src = adresse;
+    });
+}
+
+// Envoie la photo réduite dans le casier « produits », puis l'enregistre dans la table medias
+async function envoyerPhoto(fichier, produitId) {
+    const blob = await reduirePhoto(fichier);
+    if (blob.size > 500000) { throw new Error("Photo trop lourde"); }
+
+    const chemin = boutique.id + "/" + produitId + "-" + Date.now() + ".jpg";
+    const envoi = await client.storage.from("produits").upload(chemin, blob, {
+        contentType: "image/jpeg",
+        cacheControl: "31536000"
+    });
+    if (envoi.error) { throw envoi.error; }
+
+    const adresse = client.storage.from("produits").getPublicUrl(chemin).data.publicUrl;
+    const media = await client.from("medias").insert({
+        produit_id: produitId,
+        type: "photo",
+        chemin: chemin,
+        lien: adresse,
+        ordre: 0
+    });
+    if (media.error) { throw media.error; }
+}
 
 function ouvrirFormulaire(produit) {
     produitEnEdition = produit;
     erreurFormulaire("");
+    fPhoto.value = "";
     titreFormulaire.textContent = produit ? "Modifier le produit" : "Ajouter un produit";
     fNom.value = produit ? produit.nom : "";
     fCategorie.value = produit ? produit.categorie : (categorieActive !== "Tous" ? categorieActive : "");
@@ -181,34 +236,64 @@ formulaire.addEventListener("submit", async function (e) {
     };
 
     fEnvoyer.disabled = true;
+    fEnvoyer.textContent = "Enregistrement...";
     let reponse;
+    let produitId = null;
     if (produitEnEdition) {
         reponse = await client.from("produits").update(champs).eq("id", produitEnEdition.id);
+        produitId = produitEnEdition.id;
     } else {
         champs.boutique_id = boutique.id;
-        reponse = await client.from("produits").insert(champs);
+        reponse = await client.from("produits").insert(champs).select("id").single();
+        if (!reponse.error) { produitId = reponse.data.id; }
     }
-    fEnvoyer.disabled = false;
 
     if (reponse.error) {
+        fEnvoyer.disabled = false;
+        fEnvoyer.textContent = "Enregistrer";
         erreurFormulaire("L'enregistrement a échoué. Vérifiez les champs puis réessayez.");
         return;
     }
+
+    // Si le commerçant a choisi une photo, on l'envoie maintenant
+    let photoEchouee = false;
+    if (fPhoto.files.length > 0) {
+        try {
+            await envoyerPhoto(fPhoto.files[0], produitId);
+        } catch (erreur) {
+            console.error("Erreur photo :", erreur);
+            photoEchouee = true;
+        }
+    }
+
+    fEnvoyer.disabled = false;
+    fEnvoyer.textContent = "Enregistrer";
     dialogue.close();
     await rechargerEtAfficher();
+    if (photoEchouee) {
+        montrerAlerte("Le produit est enregistré, mais la photo n'a pas pu être envoyée. Modifiez le produit pour réessayer.");
+    }
 });
 
 // ----- Accès à la base -----
 async function chargerProduits() {
     const reponse = await client
         .from("produits")
-        .select("id, nom, categorie, prix, description, tailles, couleurs, disponible, publie")
+        .select("id, nom, categorie, prix, description, tailles, couleurs, disponible, publie, medias(lien, ordre, cree_le)")
         .eq("boutique_id", boutique.id)
-        .order("cree_le", { ascending: true })
+        .order("cree_le", { ascending: false })
         .order("nom", { ascending: true });
     if (reponse.error) { throw reponse.error; }
     produits = reponse.data.map(function (p) {
-        return Object.assign({}, p, { tailles: p.tailles || [], couleurs: p.couleurs || [] });
+        // On garde la photo la plus récente de ce produit
+        const photos = (p.medias || []).slice().sort(function (a, b) {
+            return (a.ordre - b.ordre) || (new Date(b.cree_le) - new Date(a.cree_le));
+        });
+        return Object.assign({}, p, {
+            tailles: p.tailles || [],
+            couleurs: p.couleurs || [],
+            photo: photos.length ? photos[0].lien : null
+        });
     });
 }
 async function rechargerEtAfficher() {
@@ -272,7 +357,15 @@ function creerCarte(produit, modeEdition) {
 
     const image = document.createElement("div");
     image.className = "produit-image";
-    image.textContent = "Photo à venir";
+    if (produit.photo) {
+        const photo = document.createElement("img");
+        photo.src = produit.photo;
+        photo.alt = produit.nom;
+        photo.loading = "lazy";
+        image.append(photo);
+    } else {
+        image.textContent = "Photo à venir";
+    }
 
     const corps = document.createElement("div");
     corps.className = "produit-corps";
