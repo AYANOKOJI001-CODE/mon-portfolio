@@ -161,6 +161,10 @@ async function envoyerPhoto(fichier, produitId) {
     const blob = await reduirePhoto(fichier);
     if (blob.size > 500000) { throw new Error("Photo trop lourde"); }
 
+    // Les photos déjà enregistrées pour ce produit (aucune pour un nouveau produit)
+    const avant = await client.from("medias").select("id, chemin").eq("produit_id", produitId);
+    const anciennes = avant.error ? [] : avant.data;
+
     const chemin = boutique.id + "/" + produitId + "-" + Date.now() + ".jpg";
     const envoi = await client.storage.from("produits").upload(chemin, blob, {
         contentType: "image/jpeg",
@@ -177,6 +181,19 @@ async function envoyerPhoto(fichier, produitId) {
         ordre: 0
     });
     if (media.error) { throw media.error; }
+
+    // La nouvelle photo est bien enregistrée : on efface les anciennes
+    if (anciennes.length) {
+        const numeros = anciennes.map(function (m) { return m.id; });
+        const retrait = await client.from("medias").delete().in("id", numeros);
+        if (retrait.error) { console.error("Anciennes lignes medias :", retrait.error); }
+
+        const chemins = anciennes.map(function (m) { return m.chemin; }).filter(Boolean);
+        if (chemins.length) {
+            const nettoyage = await client.storage.from("produits").remove(chemins);
+            if (nettoyage.error) { console.error("Anciens fichiers :", nettoyage.error); }
+        }
+    }
 }
 
 function ouvrirFormulaire(produit) {
@@ -191,7 +208,7 @@ function ouvrirFormulaire(produit) {
     fTailles.value = produit ? produit.tailles.join(", ") : "";
     fCouleurs.value = produit ? produit.couleurs.join(", ") : "";
     fDisponible.checked = produit ? produit.disponible : true;
-    fPublie.checked = produit ? produit.publie : false;
+    fPublie.checked = produit ? produit.publie : true;
 
     listeCategories.replaceChildren();
     const connues = Array.from(new Set(produits.map(function (x) { return x.categorie; })));
@@ -279,19 +296,20 @@ formulaire.addEventListener("submit", async function (e) {
 async function chargerProduits() {
     const reponse = await client
         .from("produits")
-        .select("id, nom, categorie, prix, description, tailles, couleurs, disponible, publie, medias(lien, ordre, cree_le)")
+        .select("id, nom, categorie, prix, description, tailles, couleurs, disponible, publie, medias(id, lien, chemin, ordre, cree_le)")
         .eq("boutique_id", boutique.id)
         .order("cree_le", { ascending: false })
         .order("nom", { ascending: true });
     if (reponse.error) { throw reponse.error; }
     produits = reponse.data.map(function (p) {
-        // On garde la photo la plus récente de ce produit
+        // Les photos de ce produit, la plus récente en premier
         const photos = (p.medias || []).slice().sort(function (a, b) {
             return (a.ordre - b.ordre) || (new Date(b.cree_le) - new Date(a.cree_le));
         });
         return Object.assign({}, p, {
             tailles: p.tailles || [],
             couleurs: p.couleurs || [],
+            medias: photos,
             photo: photos.length ? photos[0].lien : null
         });
     });
@@ -320,6 +338,13 @@ async function supprimer(produit) {
     if (reponse.error) {
         montrerAlerte("La suppression a échoué. Réessayez dans un instant.");
         return;
+    }
+
+    // On efface aussi les fichiers photo de ce produit dans le casier
+      const chemins = (produit.medias || []).map(function (m) { return m.chemin; }).filter(Boolean);
+    if (chemins.length) {
+        const nettoyage = await client.storage.from("produits").remove(chemins);
+        if (nettoyage.error) { console.error("Nettoyage des photos :", nettoyage.error); }
     }
     await rechargerEtAfficher();
 }
@@ -420,7 +445,7 @@ function afficherBarre(modeEdition) {
     barreBoutons.replaceChildren();
     if (!estProprietaire) { return; }
     if (modeEdition) {
-        barreTexte.textContent = "Mode édition : vous seule voyez ces outils.";
+                barreTexte.textContent = "Mode édition : ces outils ne sont visibles que par vous.";
         barreBoutons.append(
             creerBouton("Ajouter un produit", "barre-bouton", function () { ouvrirFormulaire(null); }),
             creerBouton("Voir comme un client", "barre-bouton contour", function () { modeClient = true; afficher(); }),
@@ -490,7 +515,7 @@ async function demarrer() {
         // Grâce aux règles de sécurité, un visiteur ne reçoit que les boutiques actives
         const reponse = await client
             .from("boutiques")
-            .select("id, nom, slug, whatsapp, slogan, proprietaire_id")
+                        .select("id, nom, slug, whatsapp, slogan, proprietaire_id, modele")
             .eq("slug", slug)
             .maybeSingle();
         if (reponse.error) { throw reponse.error; }
@@ -507,6 +532,7 @@ async function demarrer() {
     }
 
     document.title = boutique.nom;
+        document.body.classList.add("modele-" + (boutique.modele || "boutique-a"));
     nomEntete.textContent = boutique.nom;
     initiales.textContent = initialesDe(boutique.nom);
     sloganBoutique.textContent = boutique.slogan || "Boutique";

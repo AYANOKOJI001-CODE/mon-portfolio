@@ -42,7 +42,7 @@
 
 /* ===== Bouton « Je veux personnaliser ce site » (bas de page) ===== */
 .cta-demo {
-    padding: 32px 16px 96px;
+    padding: 32px 16px 40px;
     background-color: #fff3cd;
     color: #4d3b00;
     font-family: Arial, sans-serif;

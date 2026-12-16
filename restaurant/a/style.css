@@ -129,7 +129,6 @@ main > .conteneur { padding-top: 56px; padding-bottom: 16px; }
     .hero .bouton { display: block; text-align: center; }
     .titre-section { font-size: 26px; }
     .plat-image { height: 160px; }
-    .whatsapp-flottant { left: 16px; right: 16px; bottom: 12px; text-align: center; }
 }
 
 /* ===== Bandeau de démonstration ===== */
