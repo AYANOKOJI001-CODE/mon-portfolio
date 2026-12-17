@@ -503,6 +503,26 @@ function afficher() {
 }
 
 // ----- Démarrage -----
+// ----- Couleurs personnalisées de la boutique (si elle en a) -----
+function assombrir(hex, facteur) {
+    const n = parseInt(hex.slice(1), 16);
+    const rouge = Math.round(((n >> 16) & 255) * facteur);
+    const vert = Math.round(((n >> 8) & 255) * facteur);
+    const bleu = Math.round((n & 255) * facteur);
+    return "#" + [rouge, vert, bleu].map(function (x) { return x.toString(16).padStart(2, "0"); }).join("");
+}
+
+function appliquerCouleurs(b) {
+    const motif = /^#[0-9a-fA-F]{6}$/;
+    const racine = document.documentElement.style;
+    if (b.couleur_principale && motif.test(b.couleur_principale)) {
+        racine.setProperty("--nuit", b.couleur_principale);
+    }
+    if (b.couleur_accent && motif.test(b.couleur_accent)) {
+        racine.setProperty("--accent", b.couleur_accent);
+        racine.setProperty("--accent-fonce", assombrir(b.couleur_accent, 0.8));
+    }
+}
 async function demarrer() {
     if (!slug) {
         zoneEtat.textContent = "Lien de boutique manquant. Vérifiez l'adresse.";
@@ -515,7 +535,7 @@ async function demarrer() {
         // Grâce aux règles de sécurité, un visiteur ne reçoit que les boutiques actives
         const reponse = await client
             .from("boutiques")
-                        .select("id, nom, slug, whatsapp, slogan, proprietaire_id, modele")
+            .select("id, nom, slug, whatsapp, slogan, proprietaire_id, modele, couleur_principale, couleur_accent")
             .eq("slug", slug)
             .maybeSingle();
         if (reponse.error) { throw reponse.error; }
@@ -533,6 +553,7 @@ async function demarrer() {
 
     document.title = boutique.nom;
         document.body.classList.add("modele-" + (boutique.modele || "boutique-a"));
+    appliquerCouleurs(boutique);
     nomEntete.textContent = boutique.nom;
     initiales.textContent = initialesDe(boutique.nom);
     sloganBoutique.textContent = boutique.slogan || "Boutique";
