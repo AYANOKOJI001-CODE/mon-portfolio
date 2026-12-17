@@ -535,7 +535,7 @@ async function demarrer() {
         // Grâce aux règles de sécurité, un visiteur ne reçoit que les boutiques actives
         const reponse = await client
             .from("boutiques")
-            .select("id, nom, slug, whatsapp, slogan, proprietaire_id, modele, couleur_principale, couleur_accent")
+            .select("id, nom, slug, whatsapp, slogan, proprietaire_id, modele, couleur_principale, couleur_accent, logo_url")
             .eq("slug", slug)
             .maybeSingle();
         if (reponse.error) { throw reponse.error; }
@@ -556,6 +556,20 @@ async function demarrer() {
     appliquerCouleurs(boutique);
     nomEntete.textContent = boutique.nom;
     initiales.textContent = initialesDe(boutique.nom);
+        // Logo de la boutique, s'il existe : il remplace les initiales
+    if (boutique.logo_url && /^https:\/\//.test(boutique.logo_url)) {
+        const logo = document.createElement("img");
+        logo.alt = "";
+        logo.src = boutique.logo_url;
+        logo.addEventListener("error", function () {
+            initiales.classList.remove("avec-logo");
+            initiales.replaceChildren();
+            initiales.textContent = initialesDe(boutique.nom);
+        });
+        initiales.textContent = "";
+        initiales.classList.add("avec-logo");
+        initiales.append(logo);
+    }
     sloganBoutique.textContent = boutique.slogan || "Boutique";
     nomBoutique.textContent = boutique.nom;
 

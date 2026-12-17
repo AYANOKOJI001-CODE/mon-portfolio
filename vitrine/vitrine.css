@@ -125,3 +125,22 @@
 .dialogue-produit input[type="file"]::file-selector-button:hover {
     background-color: #eef4f8;
 }
+
+/* ===== Logo de la boutique dans le rond d'accueil ===== */
+.logo-rond.avec-logo {
+    width: 120px;
+    height: 120px;
+    padding: 0;
+    overflow: hidden;
+    background-color: #ffffff;
+    box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.25);
+}
+.logo-rond.avec-logo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+@media (max-width: 600px) {
+    .logo-rond.avec-logo { width: 96px; height: 96px; }
+}
