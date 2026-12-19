@@ -144,3 +144,6 @@
 @media (max-width: 600px) {
     .logo-rond.avec-logo { width: 96px; height: 96px; }
 }
+
+/* ===== Trois boutons dans le formulaire : retour à la ligne si besoin ===== */
+.formulaire-actions { flex-wrap: wrap; }

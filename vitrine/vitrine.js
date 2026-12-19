@@ -102,8 +102,9 @@ dialogue.innerHTML = `
     <label class="case"><input id="f-publie" type="checkbox"> Publié (visible par les clients)</label>
     <p id="f-erreur" class="barre-alerte" role="alert" hidden></p>
     <div class="formulaire-actions">
-      <button type="submit" id="f-envoyer" class="barre-bouton">Enregistrer</button>
-      <button type="button" id="f-annuler" class="barre-bouton contour">Annuler</button>
+    <button type="submit" id="f-envoyer" class="barre-bouton">Enregistrer</button>
+    <button type="button" id="f-autre" class="barre-bouton contour">Enregistrer et ajouter un autre</button>
+    <button type="button" id="f-annuler" class="barre-bouton contour">Annuler</button>
     </div>
   </form>`;
 document.body.append(dialogue);
@@ -121,6 +122,14 @@ const fDisponible = document.getElementById("f-disponible");
 const fPublie = document.getElementById("f-publie");
 const fErreur = document.getElementById("f-erreur");
 const fEnvoyer = document.getElementById("f-envoyer");
+const fAutre = document.getElementById("f-autre");
+let ajouterUnAutre = false;
+
+// « Enregistrer et ajouter un autre » : même enregistrement, mais le formulaire se rouvre vide
+fAutre.addEventListener("click", function () {
+    ajouterUnAutre = true;
+    fEnvoyer.click();
+});
 
 function erreurFormulaire(texte) {
     fErreur.textContent = texte;
@@ -197,6 +206,7 @@ async function envoyerPhoto(fichier, produitId) {
 }
 
 function ouvrirFormulaire(produit) {
+    fAutre.hidden = !!produit;
     produitEnEdition = produit;
     erreurFormulaire("");
     fPhoto.value = "";
@@ -225,6 +235,8 @@ dialogue.addEventListener("click", function (e) { if (e.target === dialogue) { d
 
 formulaire.addEventListener("submit", async function (e) {
     e.preventDefault();
+    const enchainer = ajouterUnAutre;
+    ajouterUnAutre = false;
     erreurFormulaire("");
 
     const nom = fNom.value.trim();
@@ -289,6 +301,12 @@ formulaire.addEventListener("submit", async function (e) {
     await rechargerEtAfficher();
     if (photoEchouee) {
         montrerAlerte("Le produit est enregistré, mais la photo n'a pas pu être envoyée. Modifiez le produit pour réessayer.");
+    } else if (enchainer) {
+        // On rouvre un formulaire vide, avec la même catégorie
+        ouvrirFormulaire(null);
+        fCategorie.value = categorie;
+        titreFormulaire.textContent = "Produit enregistré ✔ Ajoutez le suivant";
+        fNom.focus();
     }
 });
 
