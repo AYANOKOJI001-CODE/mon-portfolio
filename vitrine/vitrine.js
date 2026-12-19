@@ -393,6 +393,23 @@ function creerControles(produit) {
     );
     return zone;
 }
+// Texte du message WhatsApp envoyé pour commander un produit
+function messageCommande(produit) {
+    const lignes = ["Bonjour, je voudrais commander :", "*" + produit.nom + "*"];
+    if (produit.prix !== null && produit.prix !== undefined) {
+        lignes.push("Prix : " + formatPrix(produit.prix));
+    }
+    if (produit.description) {
+        const court = produit.description.length > 150
+            ? produit.description.slice(0, 150).trim() + "…"
+            : produit.description;
+        lignes.push("Description : " + court);
+    }
+    if (produit.photo) {
+        lignes.push("Photo : " + produit.photo);
+    }
+    return lignes.join("\n");
+}
 
 function creerCarte(produit, modeEdition) {
     const carte = document.createElement("article");
@@ -441,7 +458,7 @@ function creerCarte(produit, modeEdition) {
     lien.className = "bouton-voir";
     const numero = chiffres(boutique.whatsapp);
     if (produit.disponible && numero) {
-        lien.href = "https://wa.me/" + numero + "?text=" + encodeURIComponent("Bonjour, je voudrais commander : " + produit.nom);
+        lien.href = "https://wa.me/" + numero + "?text=" + encodeURIComponent(messageCommande(produit));
         lien.textContent = "Commander";
         lien.setAttribute("aria-label", "Commander : " + produit.nom);
     } else {
