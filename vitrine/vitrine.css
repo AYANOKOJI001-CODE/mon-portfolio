@@ -147,3 +147,73 @@
 
 /* ===== Trois boutons dans le formulaire : retour à la ligne si besoin ===== */
 .formulaire-actions { flex-wrap: wrap; }
+
+/* ===== Choix de la taille, de la couleur et de la quantité ===== */
+.choix { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.choix-champ {
+    display: flex;
+    flex: 1 1 90px;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--doux);
+}
+.choix-quantite { flex: 0 0 72px; }
+.choix-champ select,
+.choix-champ input {
+    width: 100%;
+    padding: 6px 8px;
+    border: 2px solid #c9d6e0;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: var(--nuit);
+    font: inherit;
+    font-size: 14px;
+    font-weight: normal;
+}
+.choix-champ select:focus,
+.choix-champ input:focus { border-color: var(--accent); outline: 2px solid var(--accent); }
+
+/* ===== Barre de recherche ===== */
+.recherche { margin: 0 0 14px; }
+.recherche input {
+    display: block;
+    width: 100%;
+    max-width: 420px;
+    padding: 11px 14px;
+    border: 2px solid #c9d6e0;
+    border-radius: 999px;
+    background-color: #ffffff;
+    color: var(--nuit);
+    font: inherit;
+}
+.recherche input:focus { border-color: var(--accent); outline: 2px solid var(--accent); }
+
+/* ===== Promotions et nouveautés ===== */
+.produit-image { position: relative; }
+.pastilles-produit {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+}
+.pastille-produit {
+    padding: 4px 12px;
+    border-radius: 999px;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: bold;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+.pastille-promo { background-color: var(--accent); }
+.pastille-nouveau { background-color: #1f7a4a; }
+.ancien-prix {
+    margin-right: 6px;
+    font-weight: normal;
+    color: var(--doux);
+    text-decoration: line-through;
+}

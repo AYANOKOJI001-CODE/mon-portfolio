@@ -44,6 +44,16 @@ function formatPrix(prix) {
     if (prix === null || prix === undefined) { return "Prix sur demande"; }
     return Number(prix).toLocaleString("fr-FR") + " FCFA";
 }
+
+// Une promotion existe seulement si l'ancien prix est plus élevé que le prix actuel
+function enPromo(produit) {
+    return produit.ancien_prix !== null && produit.ancien_prix !== undefined
+        && produit.prix !== null && produit.prix !== undefined
+        && produit.ancien_prix > produit.prix;
+}
+function pourcentagePromo(produit) {
+    return Math.round((1 - produit.prix / produit.ancien_prix) * 100);
+}
 function chiffres(texte) {
     return String(texte || "").replace(/\D/g, "");
 }
@@ -90,6 +100,8 @@ dialogue.innerHTML = `
     <datalist id="liste-categories"></datalist>
     <label for="f-prix">Prix en FCFA (laisser vide = prix sur demande)</label>
     <input id="f-prix" type="number" min="0" max="10000000" step="1" inputmode="numeric">
+    <label for="f-ancien-prix">Ancien prix en FCFA (à remplir seulement pour une promotion)</label>
+    <input id="f-ancien-prix" type="number" min="0" max="10000000" step="1" inputmode="numeric">
     <label for="f-description">Description</label>
     <textarea id="f-description" maxlength="1000" rows="4"></textarea>
     <label for="f-tailles">Tailles (séparées par des virgules : S, M, L)</label>
@@ -100,6 +112,7 @@ dialogue.innerHTML = `
     <input id="f-photo" type="file" accept="image/jpeg,image/png,image/webp">
     <label class="case"><input id="f-disponible" type="checkbox"> Disponible (décochez si le produit est épuisé)</label>
     <label class="case"><input id="f-publie" type="checkbox"> Publié (visible par les clients)</label>
+    <label class="case"><input id="f-nouveau" type="checkbox"> Nouvel arrivage (affiche l'étiquette « Nouveau »)</label>
     <p id="f-erreur" class="barre-alerte" role="alert" hidden></p>
     <div class="formulaire-actions">
     <button type="submit" id="f-envoyer" class="barre-bouton">Enregistrer</button>
@@ -120,6 +133,16 @@ const fTailles = document.getElementById("f-tailles");
 const fCouleurs = document.getElementById("f-couleurs");
 const fDisponible = document.getElementById("f-disponible");
 const fPublie = document.getElementById("f-publie");
+const fAncienPrix = document.getElementById("f-ancien-prix");
+const fNouveau = document.getElementById("f-nouveau");
+
+// Lit le champ « Ancien prix » : vide ou invalide = pas de promotion
+function lireAncienPrix() {
+    const texte = fAncienPrix.value.trim();
+    if (texte === "") { return null; }
+    const n = Math.round(Number(texte));
+    return Number.isFinite(n) && n >= 0 && n <= 10000000 ? n : null;
+}
 const fErreur = document.getElementById("f-erreur");
 const fEnvoyer = document.getElementById("f-envoyer");
 const fAutre = document.getElementById("f-autre");
@@ -219,6 +242,8 @@ function ouvrirFormulaire(produit) {
     fCouleurs.value = produit ? produit.couleurs.join(", ") : "";
     fDisponible.checked = produit ? produit.disponible : true;
     fPublie.checked = produit ? produit.publie : true;
+    fAncienPrix.value = produit && produit.ancien_prix !== null && produit.ancien_prix !== undefined ? produit.ancien_prix : "";
+    fNouveau.checked = produit ? !!produit.nouveau : false;
 
     listeCategories.replaceChildren();
     const connues = Array.from(new Set(produits.map(function (x) { return x.categorie; })));
@@ -254,6 +279,7 @@ formulaire.addEventListener("submit", async function (e) {
     }
 
     const champs = {
+        
         nom: nom,
         categorie: categorie,
         prix: prix,
@@ -261,7 +287,9 @@ formulaire.addEventListener("submit", async function (e) {
         tailles: listeDepuisTexte(fTailles.value),
         couleurs: listeDepuisTexte(fCouleurs.value),
         disponible: fDisponible.checked,
-        publie: fPublie.checked
+        publie: fPublie.checked,
+        ancien_prix: lireAncienPrix(),
+        nouveau: fNouveau.checked
     };
 
     fEnvoyer.disabled = true;
@@ -314,7 +342,7 @@ formulaire.addEventListener("submit", async function (e) {
 async function chargerProduits() {
     const reponse = await client
         .from("produits")
-        .select("id, nom, categorie, prix, description, tailles, couleurs, disponible, publie, medias(id, lien, chemin, ordre, cree_le)")
+        .select("id, nom, categorie, prix, ancien_prix, nouveau, description, tailles, couleurs, disponible, publie, medias(id, lien, chemin, ordre, cree_le)")
         .eq("boutique_id", boutique.id)
         .order("cree_le", { ascending: false })
         .order("nom", { ascending: true });
@@ -371,6 +399,36 @@ async function deconnexion() {
     window.location.href = "../admin/";
 }
 
+// ----- Barre de recherche -----
+const SEUIL_RECHERCHE = 6; // la barre apparaît à partir de ce nombre de produits
+let termeRecherche = "";
+
+const zoneRecherche = document.createElement("div");
+zoneRecherche.className = "recherche";
+zoneRecherche.hidden = true;
+const champRecherche = document.createElement("input");
+champRecherche.type = "search";
+champRecherche.placeholder = "Rechercher un produit";
+champRecherche.setAttribute("aria-label", "Rechercher un produit");
+champRecherche.autocomplete = "off";
+champRecherche.maxLength = 60;
+zoneRecherche.append(champRecherche);
+zoneFiltres.before(zoneRecherche);
+
+// Met le texte en minuscules et retire les accents : « Chaîne » et « chaine » se valent
+function normaliser(texte) {
+    return String(texte || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+}
+function viderRecherche() {
+    termeRecherche = "";
+    champRecherche.value = "";
+}
+champRecherche.addEventListener("input", function () {
+    termeRecherche = champRecherche.value;
+    categorieActive = "Tous";
+    afficher();
+});
+
 // ----- Affichage -----
 function creerControles(produit) {
     const zone = document.createElement("div");
@@ -394,10 +452,16 @@ function creerControles(produit) {
     return zone;
 }
 // Texte du message WhatsApp envoyé pour commander un produit
-function messageCommande(produit) {
+function messageCommande(produit, choix) {
     const lignes = ["Bonjour, je voudrais commander :", "*" + produit.nom + "*"];
+    if (choix && choix.taille) { lignes.push("Taille : " + choix.taille); }
+    if (choix && choix.couleur) { lignes.push("Couleur : " + choix.couleur); }
+    if (choix && choix.quantite > 1) { lignes.push("Quantité : " + choix.quantite); }
     if (produit.prix !== null && produit.prix !== undefined) {
-        lignes.push("Prix : " + formatPrix(produit.prix));
+        lignes.push("Prix : " + formatPrix(produit.prix) + (enPromo(produit) ? " (promo, au lieu de " + formatPrix(produit.ancien_prix) + ")" : ""));
+        if (choix && choix.quantite > 1) {
+            lignes.push("Total : " + formatPrix(produit.prix * choix.quantite));
+        }
     }
     if (produit.description) {
         const court = produit.description.length > 150
@@ -409,6 +473,60 @@ function messageCommande(produit) {
         lignes.push("Photo : " + produit.photo);
     }
     return lignes.join("\n");
+}
+
+// Zone « Taille, Couleur, Quantité » affichée sous chaque produit disponible
+function creerZoneChoix(produit, choix, quandChange) {
+    const zone = document.createElement("div");
+    zone.className = "choix";
+
+    function ajouterMenu(libelle, valeurs, cle) {
+        const etiquette = document.createElement("label");
+        etiquette.className = "choix-champ";
+        const texte = document.createElement("span");
+        texte.textContent = libelle;
+        const liste = document.createElement("select");
+        const vide = document.createElement("option");
+        vide.value = "";
+        vide.textContent = "Choisir";
+        liste.append(vide);
+        valeurs.forEach(function (valeur) {
+            const option = document.createElement("option");
+            option.value = valeur;
+            option.textContent = valeur;
+            liste.append(option);
+        });
+        liste.addEventListener("change", function () {
+            choix[cle] = liste.value;
+            quandChange();
+        });
+        etiquette.append(texte, liste);
+        zone.append(etiquette);
+    }
+
+    if (produit.tailles.length) { ajouterMenu("Taille", produit.tailles, "taille"); }
+    if (produit.couleurs.length) { ajouterMenu("Couleur", produit.couleurs, "couleur"); }
+
+    const etiquetteQuantite = document.createElement("label");
+    etiquetteQuantite.className = "choix-champ choix-quantite";
+    const texteQuantite = document.createElement("span");
+    texteQuantite.textContent = "Quantité";
+    const champQuantite = document.createElement("input");
+    champQuantite.type = "number";
+    champQuantite.min = "1";
+    champQuantite.max = "99";
+    champQuantite.step = "1";
+    champQuantite.value = "1";
+    champQuantite.inputMode = "numeric";
+    champQuantite.addEventListener("input", function () {
+        const n = parseInt(champQuantite.value, 10);
+        choix.quantite = (n >= 1 && n <= 99) ? n : 1;
+        quandChange();
+    });
+    etiquetteQuantite.append(texteQuantite, champQuantite);
+    zone.append(etiquetteQuantite);
+
+    return zone;
 }
 
 function creerCarte(produit, modeEdition) {
@@ -426,7 +544,17 @@ function creerCarte(produit, modeEdition) {
     } else {
         image.textContent = "Photo à venir";
     }
-
+    // Étiquettes « Promo » et « Nouveau », en bas à gauche de l'image
+    const pastilles = document.createElement("div");
+    pastilles.className = "pastilles-produit";
+    if (enPromo(produit)) {
+        const pourcent = pourcentagePromo(produit);
+        pastilles.append(creerBadge(pourcent >= 1 ? "Promo -" + pourcent + " %" : "Promo", "pastille-produit pastille-promo"));
+    }
+    if (produit.nouveau) {
+        pastilles.append(creerBadge("Nouveau", "pastille-produit pastille-nouveau"));
+    }
+    if (pastilles.children.length) { image.append(pastilles); }
     const corps = document.createElement("div");
     corps.className = "produit-corps";
 
@@ -434,7 +562,14 @@ function creerCarte(produit, modeEdition) {
     titre.textContent = produit.nom;
     const prix = document.createElement("p");
     prix.className = "prix";
-    prix.textContent = formatPrix(produit.prix);
+    if (enPromo(produit)) {
+        const ancien = document.createElement("del");
+        ancien.className = "ancien-prix";
+        ancien.textContent = formatPrix(produit.ancien_prix);
+        prix.append(ancien, document.createTextNode(formatPrix(produit.prix)));
+    } else {
+        prix.textContent = formatPrix(produit.prix);
+    }
     corps.append(titre, prix);
 
     if (produit.description) {
@@ -464,6 +599,13 @@ function creerCarte(produit, modeEdition) {
     } else {
         lien.textContent = produit.disponible ? "Commander" : "Indisponible";
         lien.setAttribute("aria-disabled", "true");
+    }
+        // Choix de la taille, de la couleur et de la quantité (vue client seulement)
+    if (!modeEdition && produit.disponible && numero) {
+        const choix = { taille: "", couleur: "", quantite: 1 };
+        corps.append(creerZoneChoix(produit, choix, function () {
+            lien.href = "https://wa.me/" + numero + "?text=" + encodeURIComponent(messageCommande(produit, choix));
+        }));
     }
     corps.append(lien);
 
@@ -513,21 +655,39 @@ function afficher() {
         bouton.className = "filtre";
         bouton.textContent = nom;
         bouton.setAttribute("aria-pressed", nom === categorieActive ? "true" : "false");
-        bouton.addEventListener("click", function () { categorieActive = nom; afficher(); });
+        bouton.addEventListener("click", function () {
+            categorieActive = nom;
+            viderRecherche();
+            afficher();
+        });
         zoneFiltres.append(bouton);
     });
     zoneFiltres.hidden = categories.length <= 2;
 
+    // Recherche : tous les mots tapés doivent se trouver dans le nom, la catégorie ou la description
+    const mots = normaliser(termeRecherche).split(/\s+/).filter(Boolean);
+    const recherche = mots.length > 0;
+    zoneRecherche.hidden = visibles.length < SEUIL_RECHERCHE && !recherche;
+
     const liste = visibles.filter(function (p) {
+        if (recherche) {
+            const texte = normaliser(p.nom + " " + p.categorie + " " + (p.description || ""));
+            return mots.every(function (mot) { return texte.includes(mot); });
+        }
         return categorieActive === "Tous" || p.categorie === categorieActive;
     });
+
     grille.replaceChildren();
     if (liste.length === 0) {
         const vide = document.createElement("p");
         vide.className = "vide";
-        vide.textContent = modeEdition
-            ? "Aucun produit pour l'instant. Cliquez sur « Ajouter un produit »."
-            : "Les produits arrivent bientôt.";
+        if (recherche) {
+            vide.textContent = "Aucun produit ne correspond à votre recherche.";
+        } else {
+            vide.textContent = modeEdition
+                ? "Aucun produit pour l'instant. Cliquez sur « Ajouter un produit »."
+                : "Les produits arrivent bientôt.";
+        }
         grille.append(vide);
         compteur.textContent = "";
     } else {
